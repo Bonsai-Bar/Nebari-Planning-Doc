@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bonsai Bar — Software Operating Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --moss: #4A6741;
+    --moss-light: #5E7D54;
+    --moss-pale: #E8EFE6;
+    --bark: #6B4E3D;
+    --bark-light: #8B6F5E;
+    --bark-pale: #F0E8E3;
+    --stone: #7A7D7F;
+    --stone-light: #A8ABAE;
+    --stone-pale: #F2F3F4;
+    --cream: #FAF8F5;
+    --sand: #F5F0EA;
+    --ink: #2C2C2C;
+    --ink-soft: #555;
+    --accent: #B8860B;
+    --accent-glow: rgba(184, 134, 11, 0.12);
+    --white: #FFFFFF;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --comment-blue: #3B6FA0;
+    --comment-blue-light: #EBF2F8;
+    --comment-blue-pale: #F5F9FC;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(165deg, #2D3A29 0%, #3E4F38 40%, #4A6741 100%);
+    color: white;
+    padding: 80px 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -20%;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(184,134,11,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--bark), var(--accent));
+  }
+  .hero-inner { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-block;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(184,134,11,0.4);
+    padding: 6px 16px; border-radius: 20px; margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    line-height: 1.15; margin-bottom: 16px; font-weight: 400;
+  }
+  .hero p {
+    font-size: 1.15rem; opacity: 0.85;
+    max-width: 640px; font-weight: 300; line-height: 1.8;
+  }
+  .hero-meta {
+    margin-top: 32px; display: flex; gap: 32px; flex-wrap: wrap;
+    font-size: 0.85rem; opacity: 0.65;
+  }
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* ── REVIEW BANNER ── */
+  .review-banner {
+    background: var(--comment-blue-light);
+    border-bottom: 1px solid #C8D9E8;
+    padding: 12px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 0.9rem;
+    color: var(--comment-blue);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .review-banner svg { flex-shrink: 0; }
+  .review-banner strong { font-weight: 600; }
+  .reviewer-name-btn {
+    background: var(--comment-blue);
+    color: white;
+    border: none;
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .reviewer-name-btn:hover { background: #2D5A85; }
+
+  /* ── LAYOUT ── */
+  .layout {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 260px 1fr;
+    gap: 0; min-height: 100vh;
+  }
+
+  /* ── SIDEBAR NAV ── */
+  .sidebar {
+    position: sticky; top: 48px; height: calc(100vh - 48px);
+    overflow-y: auto; padding: 32px 24px;
+    background: var(--white); border-right: 1px solid #E8E5E0;
+  }
+  .sidebar::-webkit-scrollbar { width: 3px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--stone-light); border-radius: 3px; }
+  .nav-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--stone-light);
+    margin-bottom: 12px; padding-left: 12px;
+  }
+  .nav-group { margin-bottom: 24px; }
+  .nav-group-title {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--stone);
+    padding: 8px 12px; margin-top: 8px;
+  }
+  .nav-link {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 12px; font-size: 0.88rem; color: var(--ink-soft);
+    text-decoration: none; border-radius: 6px;
+    transition: all 0.15s ease; cursor: pointer;
+    border-left: 2px solid transparent; font-weight: 400;
+  }
+  .nav-link:hover { background: var(--moss-pale); color: var(--moss); }
+  .nav-link.active {
+    background: var(--moss-pale); color: var(--moss);
+    font-weight: 600; border-left-color: var(--moss);
+  }
+  .nav-comment-count {
+    font-size: 0.7rem; font-weight: 700;
+    background: var(--comment-blue);
+    color: white; border-radius: 10px;
+    min-width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 6px;
+  }
+  .nav-comment-count.empty { display: none; }
+
+  /* ── MAIN CONTENT ── */
+  .main { padding: 48px 56px 120px; max-width: 860px; }
+
+  /* ── SECTIONS ── */
+  .section { margin-bottom: 56px; animation: fadeUp 0.4s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 24px; padding-bottom: 16px;
+    border-bottom: 2px solid var(--moss-pale);
+  }
+  .section-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .section-icon.green { background: var(--moss-pale); color: var(--moss); }
+  .section-icon.brown { background: var(--bark-pale); color: var(--bark); }
+  .section-icon.gold { background: var(--accent-glow); color: var(--accent); }
+  .section-icon.gray { background: var(--stone-pale); color: var(--stone); }
+  .section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.65rem; font-weight: 400; color: var(--ink); flex: 1;
+  }
+  .section h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem; font-weight: 400; color: var(--ink);
+    margin: 28px 0 12px;
+  }
+  .section p { color: var(--ink-soft); margin-bottom: 14px; font-size: 0.98rem; }
+
+  /* ── COMMENT BUTTON (inline in headers) ── */
+  .comment-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--comment-blue-light);
+    color: var(--comment-blue);
+    border: 1px solid #C8D9E8;
+    padding: 6px 12px; border-radius: 8px;
+    font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    transition: all 0.15s; flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .comment-btn:hover {
+    background: var(--comment-blue);
+    color: white; border-color: var(--comment-blue);
+  }
+  .comment-btn svg { width: 14px; height: 14px; }
+  .comment-btn .count {
+    background: var(--comment-blue);
+    color: white; border-radius: 8px;
+    min-width: 18px; height: 18px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; padding: 0 5px;
+  }
+  .comment-btn:hover .count { background: white; color: var(--comment-blue); }
+  .comment-btn .count.zero { display: none; }
+
+  /* ── COMMENT THREAD (below sections) ── */
+  .comment-thread {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.35s ease;
+    margin-top: 0;
+  }
+  .comment-thread.open { max-height: 4000px; margin-top: 20px; }
+  .comment-thread-inner {
+    background: var(--comment-blue-pale);
+    border: 1px solid #D4E2EE;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+  .comment-thread-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .comment-thread-title {
+    font-size: 0.82rem; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--comment-blue);
+  }
+  .comment-thread-close {
+    background: none; border: none;
+    color: var(--stone-light); font-size: 1.2rem;
+    cursor: pointer; padding: 4px;
+    border-radius: 4px; line-height: 1;
+  }
+  .comment-thread-close:hover { color: var(--ink); background: rgba(0,0,0,0.05); }
+
+  .comment-item {
+    background: var(--white);
+    border: 1px solid #E4ECF2;
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    animation: commentSlide 0.25s ease both;
+  }
+  @keyframes commentSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .comment-meta {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 6px;
+  }
+  .comment-avatar {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--comment-blue);
+    color: white; font-size: 0.65rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .comment-author { font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+  .comment-time { font-size: 0.78rem; color: var(--stone-light); }
+  .comment-text { font-size: 0.92rem; color: var(--ink-soft); line-height: 1.65; }
+  .comment-delete {
+    background: none; border: none; color: var(--stone-light);
+    font-size: 0.75rem; cursor: pointer; padding: 2px 6px;
+    border-radius: 4px; margin-left: auto;
+  }
+  .comment-delete:hover { color: #C0392B; background: rgba(192,57,43,0.08); }
+
+  .comment-empty {
+    text-align: center; padding: 20px;
+    font-size: 0.88rem; color: var(--stone-light);
+    font-style: italic;
+  }
+
+  /* ── COMMENT INPUT ── */
+  .comment-form {
+    display: flex; gap: 10px;
+    margin-top: 12px; align-items: flex-start;
+  }
+  .comment-input {
+    flex: 1;
+    border: 1px solid #D4E2EE;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--ink);
+    background: var(--white);
+    resize: vertical;
+    min-height: 42px;
+    max-height: 120px;
+    line-height: 1.5;
+    transition: border-color 0.15s;
+  }
+  .comment-input:focus {
+    outline: none;
+    border-color: var(--comment-blue);
+    box-shadow: 0 0 0 3px rgba(59,111,160,0.1);
+  }
+  .comment-input::placeholder { color: var(--stone-light); }
+  .comment-submit {
+    background: var(--comment-blue);
+    color: white; border: none;
+    padding: 10px 18px; border-radius: var(--radius-sm);
+    font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .comment-submit:hover { background: #2D5A85; }
+  .comment-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ── COLLAPSIBLE MODULES ── */
+  .module {
+    background: var(--white);
+    border: 1px solid #E8E5E0;
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s ease;
+  }
+  .module:hover { box-shadow: var(--shadow-md); }
+  .module-header {
+    padding: 20px 24px; cursor: pointer;
+    display: flex; align-items: center; gap: 14px;
+    user-select: none; transition: background 0.15s ease;
+  }
+  .module-header:hover { background: var(--sand); }
+  .module-icon { font-size: 1.3rem; width: 36px; text-align: center; flex-shrink: 0; }
+  .module-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem; flex: 1;
+  }
+  .module-comment-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--comment-blue-light);
+    color: var(--comment-blue);
+    border: 1px solid #C8D9E8;
+    padding: 4px 10px; border-radius: 6px;
+    font-size: 0.72rem; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .module-comment-btn:hover {
+    background: var(--comment-blue); color: white; border-color: var(--comment-blue);
+  }
+  .module-comment-btn .count {
+    background: var(--comment-blue);
+    color: white; border-radius: 6px;
+    min-width: 16px; height: 16px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; padding: 0 4px;
+  }
+  .module-comment-btn:hover .count { background: white; color: var(--comment-blue); }
+  .module-comment-btn .count.zero { display: none; }
+  .module-toggle {
+    font-size: 1.2rem; color: var(--stone-light);
+    transition: transform 0.25s ease; flex-shrink: 0;
+  }
+  .module.open .module-toggle { transform: rotate(180deg); }
+  .module-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+  .module.open .module-body { max-height: 8000px; }
+  .module-content { padding: 4px 24px 28px 74px; }
+  .module-content h4 { font-size: 0.95rem; font-weight: 600; color: var(--ink); margin: 20px 0 8px; }
+  .module-content p { color: var(--ink-soft); font-size: 0.94rem; margin-bottom: 10px; line-height: 1.75; }
+  .module-content ul { margin: 8px 0 14px 0; padding-left: 20px; }
+  .module-content li { color: var(--ink-soft); font-size: 0.94rem; margin-bottom: 6px; line-height: 1.65; }
+  .module-content li strong { color: var(--ink); font-weight: 600; }
+
+  /* ── FEATURE TABLE ── */
+  .feature-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.9rem; }
+  .feature-table th {
+    text-align: left; padding: 10px 14px; background: var(--sand);
+    font-weight: 600; font-size: 0.8rem; letter-spacing: 0.5px;
+    text-transform: uppercase; color: var(--stone);
+    border-bottom: 2px solid #E8E5E0;
+  }
+  .feature-table td { padding: 10px 14px; border-bottom: 1px solid #F0EDE8; color: var(--ink-soft); }
+  .feature-table tr:hover td { background: rgba(74,103,65,0.03); }
+
+  /* ── TECH STACK CARDS ── */
+  .stack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin: 16px 0; }
+  .stack-card {
+    background: var(--white); border: 1px solid #E8E5E0;
+    border-radius: var(--radius-sm); padding: 18px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .stack-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .stack-card-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--stone-light); margin-bottom: 6px; }
+  .stack-card-value { font-size: 1rem; font-weight: 600; color: var(--ink); }
+  .stack-card-desc { font-size: 0.82rem; color: var(--ink-soft); margin-top: 6px; line-height: 1.5; }
+
+  /* ── PHASE TIMELINE ── */
+  .timeline { margin: 24px 0; }
+  .timeline-phase { display: flex; gap: 20px; margin-bottom: 0; position: relative; }
+  .timeline-track { display: flex; flex-direction: column; align-items: center; width: 40px; flex-shrink: 0; }
+  .timeline-dot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--moss); background: var(--white); z-index: 1; margin-top: 4px; }
+  .timeline-line { width: 2px; flex: 1; background: var(--moss-pale); min-height: 20px; }
+  .timeline-phase:last-child .timeline-line { display: none; }
+  .timeline-content { padding-bottom: 32px; flex: 1; }
+  .timeline-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--moss); margin-bottom: 4px; }
+  .timeline-title { font-family: 'DM Serif Display', serif; font-size: 1.1rem; margin-bottom: 8px; }
+  .timeline-desc { font-size: 0.9rem; color: var(--ink-soft); line-height: 1.7; }
+  .timeline-modules { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .timeline-tag { font-size: 0.75rem; padding: 4px 10px; background: var(--moss-pale); color: var(--moss); border-radius: 12px; font-weight: 500; }
+  .timeline-tag.brown { background: var(--bark-pale); color: var(--bark); }
+  .timeline-tag.gold { background: var(--accent-glow); color: var(--accent); }
+
+  /* ── CALLOUT ── */
+  .callout { background: var(--accent-glow); border-left: 3px solid var(--accent); padding: 16px 20px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin: 20px 0; }
+  .callout p { color: var(--ink); margin: 0; font-size: 0.92rem; }
+  .callout strong { color: var(--accent); }
+
+  /* ── OPEN QUESTIONS ── */
+  .question-card { background: var(--white); border: 1px solid #E8E5E0; border-radius: var(--radius-sm); padding: 18px 22px; margin-bottom: 12px; }
+  .question-card .q-num { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--moss); font-weight: 500; }
+  .question-card .q-text { font-size: 0.96rem; font-weight: 500; color: var(--ink); margin: 4px 0; }
+  .question-card .q-context { font-size: 0.86rem; color: var(--ink-soft); line-height: 1.6; }
+
+  /* ── INTEGRATION DIAGRAM ── */
+  .integration-map { background: var(--white); border: 1px solid #E8E5E0; border-radius: var(--radius); padding: 32px; margin: 20px 0; text-align: center; }
+  .integration-center {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 140px; height: 140px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--moss), var(--moss-light));
+    color: white; font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem; box-shadow: 0 4px 20px rgba(74,103,65,0.3);
+    margin-bottom: 24px;
+  }
+  .integration-spokes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 560px; margin: 0 auto; }
+  .spoke { background: var(--sand); border: 1px solid #E8E5E0; border-radius: 8px; padding: 10px 16px; font-size: 0.85rem; font-weight: 500; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .spoke-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .spoke-dot.green { background: var(--moss); }
+  .spoke-dot.brown { background: var(--bark); }
+  .spoke-dot.gold { background: var(--accent); }
+  .spoke-dot.gray { background: var(--stone); }
+
+  /* ── NAME MODAL ── */
+  .name-modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 1000; display: flex;
+    align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .name-modal-overlay.show { opacity: 1; pointer-events: all; }
+  .name-modal {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 36px 40px;
+    max-width: 420px; width: 90%;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  .name-modal h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem; margin-bottom: 8px;
+  }
+  .name-modal p {
+    font-size: 0.9rem; color: var(--ink-soft);
+    margin-bottom: 20px; line-height: 1.6;
+  }
+  .name-modal input {
+    width: 100%; border: 1px solid #D4E2EE;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px; font-size: 1rem;
+    font-family: inherit; color: var(--ink);
+    text-align: center; margin-bottom: 16px;
+  }
+  .name-modal input:focus {
+    outline: none; border-color: var(--comment-blue);
+    box-shadow: 0 0 0 3px rgba(59,111,160,0.1);
+  }
+  .name-modal button {
+    background: var(--comment-blue); color: white;
+    border: none; padding: 12px 32px;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    transition: background 0.15s;
+    width: 100%;
+  }
+  .name-modal button:hover { background: #2D5A85; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar {
+      position: fixed; left: -300px; top: 0; width: 280px; z-index: 100;
+      transition: left 0.3s ease; box-shadow: var(--shadow-lg); height: 100vh; top: 0;
+    }
+    .sidebar.open { left: 0; }
+    .mobile-nav-toggle {
+      display: flex !important;
+      position: fixed; top: 60px; left: 16px; z-index: 101;
+      width: 44px; height: 44px; background: var(--white);
+      border: 1px solid #E8E5E0; border-radius: 10px;
+      align-items: center; justify-content: center;
+      font-size: 1.3rem; cursor: pointer; box-shadow: var(--shadow-md);
+    }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 99; }
+    .overlay.show { display: block; }
+    .main { padding: 32px 24px 100px; }
+    .module-content { padding-left: 24px; }
+  }
+  @media (min-width: 901px) {
+    .mobile-nav-toggle, .overlay { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAME MODAL -->
+<div class="name-modal-overlay" id="nameModal">
+  <div class="name-modal">
+    <h3>Welcome, Reviewer</h3>
+    <p>Enter your name so your comments are attributed to you. This is saved in your browser for convenience.</p>
+    <input type="text" id="nameInput" placeholder="Your name" autofocus>
+    <button onclick="saveName()">Start Reviewing</button>
+  </div>
+</div>
+
+<!-- REVIEW BANNER -->
+<div class="review-banner" id="reviewBanner">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M14 1H2a1 1 0 00-1 1v8a1 1 0 001 1h3l3 3.5L11 11h3a1 1 0 001-1V2a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+  <span>Reviewing as <strong id="reviewerDisplay">—</strong></span>
+  <button class="reviewer-name-btn" onclick="changeName()">Change</button>
+  <span style="margin-left:auto; font-size:0.82rem; opacity:0.7;" id="commentCountDisplay">0 comments</span>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Internal Planning Document — Open for Review</div>
+    <h1>Bonsai Bar<br>Software Operating Plan</h1>
+    <p>A comprehensive plan for the custom software that will power Bonsai Bar's pop-up workshop operations — from booking and inventory to staff coordination and customer loyalty. This document is designed for stakeholder review and feedback before development begins.</p>
+    <div class="hero-meta">
+      <span>📄 Version 1.0</span>
+      <span>📅 March 2026</span>
+      <span>🔒 Confidential</span>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<button class="mobile-nav-toggle" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="nav-label">Contents</div>
+    <div class="nav-group">
+      <a class="nav-link" href="#executive-summary"><span>Executive Summary</span><span class="nav-comment-count empty" data-section="executive-summary"></span></a>
+      <a class="nav-link" href="#business-overview"><span>Business Overview</span><span class="nav-comment-count empty" data-section="business-overview"></span></a>
+      <a class="nav-link" href="#tech-stack"><span>Technology Stack</span><span class="nav-comment-count empty" data-section="tech-stack"></span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">Core Modules</div>
+      <a class="nav-link" href="#workshops"><span>Workshop & Event Mgmt</span><span class="nav-comment-count empty" data-section="workshops"></span></a>
+      <a class="nav-link" href="#booking"><span>Booking & Ticketing</span><span class="nav-comment-count empty" data-section="booking"></span></a>
+      <a class="nav-link" href="#pos"><span>Point of Sale</span><span class="nav-comment-count empty" data-section="pos"></span></a>
+      <a class="nav-link" href="#ecommerce"><span>E-Commerce</span><span class="nav-comment-count empty" data-section="ecommerce"></span></a>
+      <a class="nav-link" href="#inventory"><span>Inventory Management</span><span class="nav-comment-count empty" data-section="inventory"></span></a>
+      <a class="nav-link" href="#customers"><span>Customer & Loyalty</span><span class="nav-comment-count empty" data-section="customers"></span></a>
+      <a class="nav-link" href="#staff"><span>Staff & Contractors</span><span class="nav-comment-count empty" data-section="staff"></span></a>
+      <a class="nav-link" href="#crm"><span>CRM & Marketing</span><span class="nav-comment-count empty" data-section="crm"></span></a>
+      <a class="nav-link" href="#reporting"><span>Reporting & Analytics</span><span class="nav-comment-count empty" data-section="reporting"></span></a>
+      <a class="nav-link" href="#venues"><span>Venue Partner Portal</span><span class="nav-comment-count empty" data-section="venues"></span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">Planning</div>
+      <a class="nav-link" href="#integrations"><span>Integrations Map</span><span class="nav-comment-count empty" data-section="integrations"></span></a>
+      <a class="nav-link" href="#phases"><span>Rollout Phases</span><span class="nav-comment-count empty" data-section="phases"></span></a>
+      <a class="nav-link" href="#questions"><span>Open Questions</span><span class="nav-comment-count empty" data-section="questions"></span></a>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- EXECUTIVE SUMMARY -->
+    <section class="section" id="executive-summary">
+      <div class="section-header">
+        <div class="section-icon gold">📋</div>
+        <h2>Executive Summary</h2>
+        <button class="comment-btn" onclick="toggleComments('executive-summary')">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M14 1H2a1 1 0 00-1 1v8a1 1 0 001 1h3l3 3.5L11 11h3a1 1 0 001-1V2a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Comment</span>
+          <span class="count zero" data-count="executive-summary">0</span>
+        </button>
+      </div>
+      <p>Bonsai Bar operates a unique business model: pop-up beginner bonsai workshops held at third-party venues like breweries, wineries, and taprooms. This model involves coordinating across multiple venues, managing a blended team of full-time staff and contractors, selling a mix of experiences and physical products, and maintaining relationships with venue partners — all while delivering a memorable customer experience.</p>
+      <p>Today, many of these operations are managed through a patchwork of tools — FareHarbor for ticketing, Shopify for retail, spreadsheets, and manual coordination. While these tools work, they don't talk to each other, which creates friction: double data entry, blind spots in reporting, missed follow-ups, and difficulty scaling.</p>
+      <p><strong>The proposed software — internally codenamed "Nebari" — is a centralized operating platform</strong> purpose-built for Bonsai Bar's unique needs. It will unify workshop scheduling, booking, point-of-sale, inventory, staffing, customer management, marketing, and reporting into a single system, while maintaining integrations with the third-party tools the business already relies on.</p>
+      <div class="callout">
+        <p><strong>Why "Nebari"?</strong> In bonsai, <em>nebari</em> refers to the surface root structure at the base of the tree — the foundation that gives it stability and visual strength. This software is the operational root system that supports everything Bonsai Bar does.</p>
+      </div>
+      <h3>Goals of this Plan</h3>
+      <p>This document is not a technical specification. It is a stakeholder-facing overview designed to answer three questions: <strong>What will the software do?</strong> (the modules and features), <strong>How will the pieces fit together?</strong> (the architecture and integrations), and <strong>In what order will we build it?</strong> (the rollout phases). We're sharing this plan to gather feedback, flag gaps, and build alignment before writing any code.</p>
+      <div class="comment-thread" id="comments-executive-summary">
+        <div class="comment-thread-inner">
+          <div class="comment-thread-header">
+            <div class="comment-thread-title">Comments on Executive Summary</div>
+            <button class="comment-thread-close" onclick="toggleComments('executive-summary')">&times;</button>
+          </div>
+          <div class="comment-list" data-section="executive-summary"></div>
+          <div class="comment-form">
+            <textarea class="comment-input" data-section="executive-summary" placeholder="Add a comment..." rows="1"></textarea>
+            <button class="comment-submit" onclick="addComment('executive-summary')">Post</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUSINESS OVERVIEW -->
+    <section class="section" id="business-overview">
+      <div class="section-header">
+        <div class="section-icon green">🌿</div>
+        <h2>Business Overview</h2>
+        <button class="comment-btn" onclick="toggleComments('business-overview')">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M14 1H2a1 1 0 00-1 1v8a1 1 0 001 1h3l3 3.5L11 11h3a1 1 0 001-1V2a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Comment</span>
+          <span class="count zero" data-count="business-overview">0</span>
+        </button>
+      </div>
+      <p>Bonsai Bar hosts pop-up beginner bonsai workshops at breweries, wineries, and similar third-party venues. Customers book a seat, show up at the venue, and leave with a bonsai tree they styled themselves — plus the knowledge to care for it. The experience sits at the intersection of craft, nature, and social outing.</p>
+      <h3>Operational Model</h3>
+      <p>The business operates across multiple regions with a lean structure: a core team of 10–50 staff supplemented by trained contractors who lead workshops on-site. Bonsai Bar handles most of the logistics — marketing, booking, materials, staffing — while coordinating with venues on scheduling, capacity, and day-of logistics. This means the software must support a distributed, multi-venue operation where the "storefront" is different every night.</p>
+      <h3>Revenue Streams</h3>
+      <table class="feature-table">
+        <thead><tr><th>Revenue Stream</th><th>Description</th><th>Channel</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Workshop Tickets</strong></td><td>Primary revenue. Customers pay to attend a guided workshop at a partner venue.</td><td>FareHarbor, website</td></tr>
+          <tr><td><strong>Bonsai Trees & Starter Kits</strong></td><td>Retail sales of trees, soil, pots, and curated kits for beginners.</td><td>On-site, Shopify</td></tr>
+          <tr><td><strong>Tools & Supplies</strong></td><td>Shears, wire, turntables, and other bonsai-specific tools.</td><td>On-site, Shopify</td></tr>
+          <tr><td><strong>Gift Cards & Vouchers</strong></td><td>Prepaid workshop credits and gift certificates — strong seasonal sellers.</td><td>Website, Shopify</td></tr>
+          <tr><td><strong>Merchandise</strong></td><td>Branded apparel, stickers, accessories.</td><td>On-site, Shopify</td></tr>
+        </tbody>
+      </table>
+      <h3>Key Operational Challenges</h3>
+      <p>The software needs to address several pain points that are unique to Bonsai Bar's pop-up model. Workshops happen at venues the company doesn't own, so the system must manage venue relationships, availability calendars, and revenue-sharing arrangements. Inventory is mobile — trees and supplies travel to each event — so stock tracking needs to account for what's in the warehouse, what's in transit, and what's allocated to upcoming workshops. Staffing is a mix of employees and contractors spread across regions, each with different availability, skills, and pay structures. And because every workshop is essentially a one-night event at a borrowed space, the coordination overhead per event is high.</p>
+      <div class="comment-thread" id="comments-business-overview">
+        <div class="comment-thread-inner">
+          <div class="comment-thread-header">
+            <div class="comment-thread-title">Comments on Business Overview</div>
+            <button class="comment-thread-close" onclick="toggleComments('business-overview')">&times;</button>
+          </div>
+          <div class="comment-list" data-section="business-overview"></div>
+          <div class="comment-form">
+            <textarea class="comment-input" data-section="business-overview" placeholder="Add a comment..." rows="1"></textarea>
+            <button class="comment-submit" onclick="addComment('business-overview')">Post</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECH STACK -->
+    <section class="section" id="tech-stack">
+      <div class="section-header">
+        <div class="section-icon gray">⚙️</div>
+        <h2>Technology Stack</h2>
+        <button class="comment-btn" onclick="toggleComments('tech-stack')">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M14 1H2a1 1 0 00-1 1v8a1 1 0 001 1h3l3 3.5L11 11h3a1 1 0 001-1V2a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Comment</span>
+          <span class="count zero" data-count="tech-stack">0</span>
+        </button>
+      </div>
+      <p>For non-technical stakeholders, the "tech stack" is the set of building blocks the development team will use to construct the software. Think of it like the materials and methods chosen to build a house — the choices affect durability, speed of construction, and what's possible down the road. Here's what we're planning and why.</p>
+      <div class="stack-grid">
+        <div class="stack-card"><div class="stack-card-label">Frontend</div><div class="stack-card-value">React</div><div class="stack-card-desc">The user interface — what you see and click. React is an industry-standard library that makes it fast to build responsive, interactive screens.</div></div>
+        <div class="stack-card"><div class="stack-card-label">Backend</div><div class="stack-card-value">Node.js + Express</div><div class="stack-card-desc">The "engine" that processes requests, runs business logic, and connects the frontend to the database. Node.js uses JavaScript, the same language as the frontend, which simplifies development.</div></div>
+        <div class="stack-card"><div class="stack-card-label">Language</div><div class="stack-card-value">TypeScript</div><div class="stack-card-desc">A safer version of JavaScript that catches errors before they reach users. Reduces bugs and makes the codebase easier for future developers to understand.</div></div>
+        <div class="stack-card"><div class="stack-card-label">Database</div><div class="stack-card-value">PostgreSQL</div><div class="stack-card-desc">A powerful, reliable database for storing all business data — workshops, customers, inventory, etc. Known for handling complex relationships between data well.</div></div>
+        <div class="stack-card"><div class="stack-card-label">Data Layer</div><div class="stack-card-value">Prisma</div><div class="stack-card-desc">A tool that translates between the application code and the database. Makes it safer and faster to read and write data without manual database commands.</div></div>
+        <div class="stack-card"><div class="stack-card-label">Hosting</div><div class="stack-card-value">Cloud (TBD)</div><div class="stack-card-desc">The software will run on cloud servers (e.g., AWS, Vercel, or Railway) so it's accessible from anywhere — office, venue, or on the road.</div></div>
+      </div>
+      <div class="callout">
+        <p><strong>Why does this matter?</strong> These technology choices prioritize speed of development, long-term maintainability, and ease of hiring. The JavaScript/TypeScript ecosystem has one of the largest developer communities, which means we won't be locked into a niche technology that's hard to staff for later.</p>
+      </div>
+      <div class="comment-thread" id="comments-tech-stack">
+        <div class="comment-thread-inner">
+          <div class="comment-thread-header">
+            <div class="comment-thread-title">Comments on Technology Stack</div>
+            <button class="comment-thread-close" onclick="toggleComments('tech-stack')">&times;</button>
+          </div>
+          <div class="comment-list" data-section="tech-stack"></div>
+          <div class="comment-form">
+            <textarea class="comment-input" data-section="tech-stack" placeholder="Add a comment..." rows="1"></textarea>
+            <button class="comment-submit" onclick="addComment('tech-stack')">Post</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════ -->
+    <!-- CORE MODULES                    -->
+    <!-- ═══════════════════════════════ -->
+    <section class="section" id="workshops">
+      <div class="section-header">
+        <div class="section-icon green">🗓️</div>
+        <h2>Core Modules</h2>
+      </div>
+      <p>Each module below represents a major functional area of the Nebari platform. Click any module to expand its full description, including what it does, how it works, and what stakeholders should pay attention to.</p>
+
+      <!-- MODULE: Workshops -->
+      <div class="module open" data-id="workshops">
+        <div class="module-header" onclick="toggleModule(this)">
+          <div class="module-icon">🗓️</div>
+          <div class="module-title">Workshop & Event Management</div>
+          <button class="module-comment-btn" onclick="event.stopPropagation(); toggleComments('workshops')">💬 <span class="count zero" data-count="workshops">0</span></button>
+          <div class="module-toggle">▾</div>
+        </div>
+        <div class="module-body">
+          <div class="module-content">
+            <p>This is the operational heart of Nebari. Every workshop Bonsai Bar runs — from initial scheduling to day-of execution — is managed here. The module needs to handle the complexity of recurring events across multiple venues and regions while keeping coordination simple for the team.</p>
+            <h4>Workshop Creation & Scheduling</h4>
+            <p>Creating a new workshop starts with location: the user selects a region, then a sub-region, then a specific venue. Once a venue is chosen, the system pulls in that venue's default settings — capacity limits, setup requirements, any blackout dates — and pre-fills a workshop template. The user then selects a workshop type (e.g., "Beginner Bonsai," "Date Night Bonsai," "Corporate Team Build"), and the system auto-populates pricing, duration, materials lists, and instructor requirements based on the venue-type combination.</p>
+            <p>This template-driven approach means creating a workshop takes minutes, not a full manual setup each time. However, every auto-filled field can be overridden for one-off adjustments.</p>
+            <h4>Recurring Workshops</h4>
+            <p>Many venues host Bonsai Bar on a regular cadence — say, the second Saturday of every month. The system supports recurring workshop patterns that maintain day-of-week consistency rather than fixed calendar dates. So "second Saturday at Brewery X" stays on the second Saturday even as months shift, rather than falling on a fixed date like the 14th.</p>
+            <p>When a recurring workshop conflicts with a holiday (e.g., the second Saturday falls on Memorial Day weekend), the system detects the conflict and suggests an alternative week. The team reviews and approves the suggestion — the system won't silently move events.</p>
+            <h4>Venue Coordination</h4>
+            <p>Each workshop is linked to a venue record that stores contact information, venue-specific notes (e.g., "load-in through back entrance," "no outside alcohol sales"), capacity limits, and the financial arrangement (flat fee, revenue share, or hybrid). The workshop module surfaces these details to anyone managing the event so critical venue-specific information isn't buried in someone's email.</p>
+            <h4>Day-of Checklists</h4>
+            <p>Each workshop generates a day-of checklist based on the workshop type and venue. This includes materials to transport, setup tasks, staff assignments, and post-event teardown items. The checklist can be viewed and checked off from a mobile device by the on-site lead.</p>
+            <h4>Stakeholder Questions</h4>
+            <ul>
+              <li><strong>Template granularity:</strong> Should templates vary only by workshop type, or also by region?</li>
+              <li><strong>Venue approval workflow:</strong> Should new venues require an approval step before workshops can be scheduled there?</li>
+              <li><strong>Calendar visibility:</strong> Who should see the full calendar across all regions, and who should only see their own?</li>
+            </ul>
+            <div class="comment-thread" id="comments-workshops">
+              <div class="comment-thread-inner">
+                <div class="comment-thread-header">
+                  <div class="comment-thread-title">Comments on Workshop & Event Management</div>
+                  <button class="comment-thread-close" onclick="toggleComments('workshops')">&times;</button>
+                </div>
+                <div class="comment-list" data-section="workshops"></div>
+                <div class="comment-form">
+                  <textarea class="comment-input" data-section="workshops" placeholder="Add a comment..." rows="1"></textarea>
+                  <button class="comment-submit" onclick="addComment('workshops')">Post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE: Booking -->
+      <div class="module" id="booking" data-id="booking">
+        <div class="module-header" onclick="toggleModule(this)">
+          <div class="module-icon">🎟️</div>
+          <div class="module-title">Booking & Ticketing</div>
+          <button class="module-comment-btn" onclick="event.stopPropagation(); toggleComments('booking')">💬 <span class="count zero" data-count="booking">0</span></button>
+          <div class="module-toggle">▾</div>
+        </div>
+        <div class="module-body">
+          <div class="module-content">
+            <p>Bonsai Bar currently uses FareHarbor as its primary booking and ticketing platform, and this will continue. FareHarbor handles the customer-facing booking flow, payment processing, and ticket delivery. Nebari's role is not to replace FareHarbor but to integrate deeply with it so that booking data flows automatically into the rest of the system.</p>
+            <h4>FareHarbor Integration</h4>
+            <p>When a customer books a workshop through FareHarbor, that booking data should sync into Nebari in near-real-time. This means Nebari always has an up-to-date headcount for each upcoming workshop, which in turn drives inventory allocation, staffing decisions, and customer records.</p>
+            <p>The integration works through FareHarbor's API. Key data pulled in includes: customer name and contact info, workshop date and time, number of seats booked, any add-ons selected, payment status, and cancellation/refund events.</p>
+            <h4>Capacity Management</h4>
+            <p>Workshop capacity is set per-venue and per-workshop-type. Nebari pushes this capacity to FareHarbor so that bookings automatically close when a workshop is full. If capacity is adjusted in Nebari, the change propagates to FareHarbor without manual updates on both sides.</p>
+            <h4>Waitlists & Overflow</h4>
+            <p>When a workshop sells out, customers can join a waitlist. If a cancellation opens a seat, the next person on the waitlist is notified automatically. Additionally, if a workshop consistently sells out, the system flags it as a candidate for adding a second session at the same venue.</p>
+            <h4>Private Events & Custom Bookings</h4>
+            <p>Corporate team-building events, bridal showers, and other private bookings follow a different flow. These are typically quoted manually, may involve custom pricing, and don't go through the standard FareHarbor listing. Nebari provides a separate private event pipeline with quote generation, contract tracking, and invoicing.</p>
+            <h4>Stakeholder Questions</h4>
+            <ul>
+              <li><strong>FareHarbor dependency:</strong> How tightly should Nebari depend on FareHarbor? Should we build a fallback booking flow?</li>
+              <li><strong>Private event workflow:</strong> Who manages private event inquiries today?</li>
+              <li><strong>Waitlist behavior:</strong> Should waitlisted customers be auto-booked when a seat opens, or just notified?</li>
+            </ul>
+            <div class="comment-thread" id="comments-booking">
+              <div class="comment-thread-inner">
+                <div class="comment-thread-header">
+                  <div class="comment-thread-title">Comments on Booking & Ticketing</div>
+                  <button class="comment-thread-close" onclick="toggleComments('booking')">&times;</button>
+                </div>
+                <div class="comment-list" data-section="booking"></div>
+                <div class="comment-form">
+                  <textarea class="comment-input" data-section="booking" placeholder="Add a comment..." rows="1"></textarea>
+                  <button class="comment-submit" onclick="addComment('booking')">Post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE: POS -->
+      <div class="module" id="pos" data-id="pos">
+        <div class="module-header" onclick="toggleModule(this)">
+          <div class="module-icon">💳</div>
+          <div class="module-title">Point of Sale</div>
+          <button class="module-comment-btn" onclick="event.stopPropagation(); toggleComments('pos')">💬 <span class="count zero" data-count="pos">0</span></button>
+          <div class="module-toggle">▾</div>
+        </div>
+        <div class="module-body">
+          <div class="module-content">
+            <p>At every workshop, there's an opportunity to sell additional products — upgrade trees, extra pots, tool kits, merchandise. The point-of-sale module handles these on-site transactions and connects them back to inventory and customer records.</p>
+            <h4>On-Site Sales Flow</h4>
+            <p>The POS needs to work in environments with unreliable WiFi. The system should support an offline-capable mode where transactions are recorded locally and synced when connectivity is restored. The interface should be simple enough for any staff member or contractor to use on a tablet.</p>
+            <h4>Payment Processing</h4>
+            <p>The POS will integrate with a payment processor (likely Stripe or Square) to handle card-based transactions. Cash sales are logged manually. Each transaction is tagged with the workshop it occurred at.</p>
+            <h4>Workshop-Linked Upsells</h4>
+            <p>The system should suggest relevant upsells based on the workshop type. Staff see these suggestions on-screen during checkout. Over time, the system can track which upsells perform best at which venue types.</p>
+            <h4>Receipts & Tax</h4>
+            <p>Digital receipts are sent via email or text. Tax calculations adjust based on the venue's jurisdiction — important since Bonsai Bar operates across multiple regions with different sales tax rates.</p>
+            <h4>Stakeholder Questions</h4>
+            <ul>
+              <li><strong>Hardware:</strong> What devices are currently used at events?</li>
+              <li><strong>Payment processor preference:</strong> Is there a reason to prefer Stripe vs. Square vs. another provider?</li>
+              <li><strong>Cash handling:</strong> How significant are cash transactions?</li>
+            </ul>
+            <div class="comment-thread" id="comments-pos">
+              <div class="comment-thread-inner">
+                <div class="comment-thread-header">
+                  <div class="comment-thread-title">Comments on Point of Sale</div>
+                  <button class="comment-thread-close" onclick="toggleComments('pos')">&times;</button>
+                </div>
+                <div class="comment-list" data-section="pos"></div>
+                <div class="comment-form">
+                  <textarea class="comment-input" data-section="pos" placeholder="Add a comment..." rows="1"></textarea>
+                  <button class="comment-submit" onclick="addComment('pos')">Post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE: E-Commerce -->
+      <div class="module" id="ecommerce" data-id="ecommerce">
+        <div class="module-header" onclick="toggleModule(this)">
+          <div class="module-icon">🛒</div>
+          <div class="module-title">E-Commerce & Online Store</div>
+          <button class="module-comment-btn" onclick="event.stopPropagation(); toggleComments('ecommerce')">💬 <span class="count zero" data-count="ecommerce">0</span></button>
+          <div class="module-toggle">▾</div>
+        </div>
+        <div class="module-body">
+          <div class="module-content">
+            <p>Bonsai Bar's online retail operates through Shopify, selling trees, kits, tools, gift cards, and merchandise. Like FareHarbor, Shopify will remain the customer-facing storefront. Nebari's job is to integrate with Shopify so that inventory, customer data, and order information flow seamlessly into the central system.</p>
+            <h4>Shopify Integration</h4>
+            <p>When a customer places an order on Shopify, the order data syncs to Nebari — including items purchased, customer information, shipping address, and payment status. This integration ensures that online orders reduce available inventory in real-time and that online customers are added to the same customer database as workshop attendees.</p>
+            <h4>Unified Product Catalog</h4>
+            <p>Product information — names, descriptions, pricing, SKUs, images — is managed in Nebari and pushed to Shopify. This prevents discrepancies between what's listed online and what's actually in stock.</p>
+            <h4>Gift Cards & Vouchers</h4>
+            <p>Gift cards are a significant revenue driver, especially around holidays. The system must handle gift card issuance, redemption, balance tracking, and expiration policies. A customer should be able to buy a gift card on Shopify and redeem it for a workshop booked through FareHarbor — which means the gift card system needs to bridge both platforms.</p>
+            <h4>Post-Workshop Follow-Up Sales</h4>
+            <p>After attending a workshop, customers often want to buy additional supplies. The e-commerce module should support targeted follow-up emails that offer relevant products based on what workshop they attended and what they purchased on-site.</p>
+            <h4>Stakeholder Questions</h4>
+            <ul>
+              <li><strong>Shopify plan level:</strong> Which Shopify plan is Bonsai Bar on?</li>
+              <li><strong>Gift card bridging:</strong> Is the cross-platform gift card flow a must-have or a nice-to-have?</li>
+              <li><strong>Fulfillment:</strong> How are online orders fulfilled today?</li>
+            </ul>
+            <div class="comment-thread" id="comments-ecommerce">
+              <div class="comment-thread-inner">
+                <div class="comment-thread-header">
+                  <div class="comment-thread-title">Comments on E-Commerce & Online Store</div>
+                  <button class="comment-thread-close" onclick="toggleComments('ecommerce')">&times;</button>
+                </div>
+                <div class="comment-list" data-section="ecommerce"></div>
+                <div class="comment-form">
+                  <textarea class="comment-input" data-section="ecommerce" placeholder="Add a comment..." rows="1"></textarea>
+                  <button class="comment-submit" onclick="addComment('ecommerce')">Post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE: Inventory -->
+      <div class="module" id="inventory" data-id="inventory">
+        <div class="module-header" onclick="toggleModule(this)">
+          <div class="module-icon">📦</div>
+          <div class="module-title">Inventory Management</div>
+          <button class="module-comment-btn" onclick="event.stopPropagation(); toggleComments('inventory')">💬 <span class="count zero" data-count="inventory">0</span></button>
+          <div class="module-toggle">▾</div>
+        </div>
+        <div class="module-body">
+          <div class="module-content">
+            <p>Inventory for a pop-up business is fundamentally different from a brick-and-mortar store. Products don't sit on a shelf waiting to be sold — they're packed, transported to a venue, used or sold at the event, and whatever's left comes back to the warehouse. The inventory module needs to track not just "how many do we have" but "where are they and what are they committed to."</p>
+            <h4>Multi-Location Tracking</h4>
+            <p>Inventory exists in three states: <strong>in warehouse</strong> (available), <strong>allocated</strong> (committed to an upcoming workshop), and <strong>in transit / at venue</strong> (physically at an event). The system tracks movement between these states. When a workshop is created and confirmed, the required materials are automatically allocated from available inventory. If available stock is insufficient, the system raises an alert.</p>
+            <h4>Product Categories</h4>
+            <ul>
+              <li><strong>Live trees:</strong> Perishable, variable quality, need to be matched to workshop type.</li>
+              <li><strong>Pots & soil:</strong> Consumable, ordered in bulk, allocated per-attendee.</li>
+              <li><strong>Tools:</strong> Reusable (workshop kits) and retail (individual tools sold). Reusable tools need condition tracking.</li>
+              <li><strong>Kits:</strong> Pre-assembled bundles. Kit assembly depletes component inventory.</li>
+              <li><strong>Merchandise:</strong> Apparel, stickers, accessories. Standard retail inventory.</li>
+            </ul>
+            <h4>Reorder Alerts & Forecasting</h4>
+            <p>The system monitors stock levels against upcoming workshop demand. If stock won't cover the next two weeks of scheduled workshops, a reorder alert fires. Over time, the system can use historical data to predict demand patterns.</p>
+            <h4>Waste & Shrinkage</h4>
+            <p>Live trees don't last forever. The system should track tree mortality, damaged goods, and other shrinkage. This data feeds into reorder calculations and helps identify issues.</p>
+            <h4>Stakeholder Questions</h4>
+            <ul>
+              <li><strong>Warehouse setup:</strong> Is there one central warehouse or multiple regional storage locations?</li>
+              <li><strong>Kit assembly:</strong> Are kits assembled in advance or on-demand?</li>
+              <li><strong>Supplier management:</strong> Should Nebari track supplier information, lead times, and purchase orders?</li>
+            </ul>
+            <div class="comment-thread" id="comments-inventory">
+              <div class="comment-thread-inner">
+                <div class="comment-thread-header">
+                  <div class="comment-thread-title">Comments on Inventory Management</div>
+                  <button class="comment-thread-close" onclick="toggleComments('inventory')">&times;</button>
+                </div>
+                <div class="comment-list" data-section="inventory"></div>
+                <div class="comment-form">
+                  <textarea class="comment-input" data-section="inventory" placeholder="Add a comment..." rows="1"></textarea>
+                  <button class="comment-submit" onclick="addComment('inventory')">Post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE: Customers -->
+      <div class="module" id="customers" data-id="customers">
+        <div class="module-header" onclick="toggleModule(this)">
+          <div class="module-icon">👤</div>
+          <div class="module-title">Customer Accounts & Loyalty</div>
+          <button class="module-comment-btn" onclick="event.stopPropagation(); toggleComments('customers')">💬 <span class="count zero" data-count="customers">0</span></button>
+          <div class="module-toggle">▾</div>
+        </div>
+        <div class="module-body">
+          <div class="module-content">
+            <p>A unified customer profile is the connective tissue of the entire system. Today, a customer might exist in FareHarbor, Shopify, and an email list — with no link between them. Nebari creates a single customer record that ties together all touchpoints.</p>
+            <h4>Unified Customer Profile</h4>
+            <p>Each customer record aggregates data from every interaction: workshops attended, products purchased, gift cards held, email engagement, and staff notes. Customer matching uses email as the primary key, with name and phone as secondary criteria. The system flags potential duplicates for manual review.</p>
+            <h4>Loyalty Program</h4>
+            <p>Points are earned through workshop attendance, product purchases, referrals, and engagement. Points can be redeemed for discounts, free products, or exclusive perks. Tiers might include: <strong>Seedling</strong> (new), <strong>Sapling</strong> (2–4 workshops), <strong>Bonsai Master</strong> (5+ workshops). The system will be flexible enough to support multiple tier models.</p>
+            <h4>Customer Communication Preferences</h4>
+            <p>Customers can opt into or out of different communication channels and topics. These preferences are respected across all system-generated communications.</p>
+            <h4>Stakeholder Questions</h4>
+            <ul>
+              <li><strong>Loyalty program priority:</strong> Is a loyalty program a launch feature or something to introduce later?</li>
+              <li><strong>Customer data migration:</strong> What existing customer data exists across current tools, and how clean is it?</li>
+              <li><strong>Privacy & compliance:</strong> Are there specific data privacy requirements the system needs from day one?</li>
+            </ul>
+            <div class="comment-thread" id="comments-customers">
+              <div class="comment-thread-inner">
+                <div class="comment-thread-header">
+                  <div class="comment-thread-title">Comments on Customer Accounts & Loyalty</div>
+                  <button class="comment-thread-close" onclick="toggleComments('customers')">&times;</button>
+                </div>
+                <div class="comment-list" data-section="customers"></div>
+                <div class="comment-form">
+                  <textarea class="comment-input" data-section="customers" placeholder="Add a comment..." rows="1"></textarea>
+                  <button class="comment-submit" onclick="addComment('customers')">Post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE: Staff -->
+      <div class="module" id="staff" data-id="staff">
+        <div class="module-header" onclick="toggleModule(this)">
+          <div class="module-icon">👥</div>
+          <div class="module-title">Staff & Contractor Management</div>
+          <button class="module-comment-btn" onclick="event.stopPropagation(); toggleComments('staff')">💬 <span class="count zero" data-count="staff">0</span></button>
+          <div class="module-toggle">▾</div>
+        </div>
+        <div class="module-body">
+          <div class="module-content">
+            <p>Bonsai Bar relies on a blended workforce: full-time employees and trained contractors who lead workshops on-site. Coordinating this team across multiple regions and dozens of monthly workshops is one of the most operationally complex parts of the business.</p>
+            <h4>Staff Profiles & Roles</h4>
+            <p>Each team member has a profile with role, regions, certifications, availability, contact information, and pay rate. The system enforces that only certified instructors can be assigned to lead specific workshop types.</p>
+            <h4>Scheduling & Availability</h4>
+            <p>Contractors submit availability for upcoming periods. When a workshop is scheduled, the system shows which qualified staff are available. Assignments can be manual or auto-suggested based on proximity, certification, and workload balance.</p>
+            <h4>Shift Management & Compensation</h4>
+            <p>Each workshop assignment is a "shift" with start time, end time, and pay rate. Pay rates vary by role, region, workshop type, and employment status. The system tracks hours and generates pay summaries for payroll processing.</p>
+            <h4>Performance & Feedback</h4>
+            <p>After each workshop, the system captures performance notes — satisfaction scores, issues, and manager observations. This builds a picture of strengths and growth areas for training decisions.</p>
+            <h4>Stakeholder Questions</h4>
+            <ul>
+              <li><strong>Payroll integration:</strong> What payroll system is used today?</li>
+              <li><strong>Contractor onboarding:</strong> Is there a formal certification process?</li>
+              <li><strong>Self-service access:</strong> Should contractors have their own login?</li>
+            </ul>
+            <div class="comment-thread" id="comments-staff">
+              <div class="comment-thread-inner">
+                <div class="comment-thread-header">
+                  <div class="comment-thread-title">Comments on Staff & Contractor Management</div>
+                  <button class="comment-thread-close" onclick="toggleComments('staff')">&times;</button>
+                </div>
+                <div class="comment-list" data-section="staff"></div>
+                <div class="comment-form">
+                  <textarea class="comment-input" data-section="staff" placeholder="Add a comment..." rows="1"></textarea>
+                  <button class="comment-submit" onclick="addComment('staff')">Post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE: CRM -->
+      <div class="module" id="crm" data-id="crm">
+        <div class="module-header" onclick="toggleModule(this)">
+          <div class="module-icon">📣</div>
+          <div class="module-title">CRM & Marketing</div>
+          <button class="module-comment-btn" onclick="event.stopPropagation(); toggleComments('crm')">💬 <span class="count zero" data-count="crm">0</span></button>
+          <div class="module-toggle">▾</div>
+        </div>
+        <div class="module-body">
+          <div class="module-content">
+            <p>The CRM module turns customer data into actionable marketing. Rather than blasting the same message to everyone, Nebari enables targeted communication based on customer history, preferences, and behavior.</p>
+            <h4>Segmentation</h4>
+            <p>Dynamic segments based on any combination of attributes. Examples:</p>
+            <ul>
+              <li><strong>"Lapsed regulars"</strong> — 3+ workshops but no booking in 90 days.</li>
+              <li><strong>"High-value local"</strong> — High spend in a specific region.</li>
+              <li><strong>"Gift card holders"</strong> — Unredeemed gift card balances.</li>
+              <li><strong>"New attendees"</strong> — First-time customers in the last 30 days.</li>
+            </ul>
+            <h4>Campaign Management</h4>
+            <p>Nebari will integrate with a dedicated marketing platform (e.g., Mailchimp, Klaviyo). Nebari's value is in feeding those platforms with rich, real-time customer segments that no off-the-shelf tool can produce on its own.</p>
+            <h4>Automated Workflows</h4>
+            <ul>
+              <li><strong>Post-workshop (Day 1):</strong> Thank you + care instructions.</li>
+              <li><strong>Post-workshop (Day 7):</strong> Check-in + product recommendations.</li>
+              <li><strong>Post-workshop (Day 30):</strong> Invitation to book again.</li>
+              <li><strong>Birthday/anniversary:</strong> Discount code or loyalty bonus.</li>
+              <li><strong>Lapsed customer (90 days):</strong> Re-engagement offer.</li>
+              <li><strong>Gift card reminder:</strong> Balance reminder before expiration.</li>
+            </ul>
+            <h4>Venue Co-Marketing</h4>
+            <p>The CRM module can support co-branded marketing assets and track which venue promotions drive the most bookings.</p>
+            <h4>Stakeholder Questions</h4>
+            <ul>
+              <li><strong>Marketing platform:</strong> Is there an existing email/SMS marketing tool in use?</li>
+              <li><strong>Co-marketing appetite:</strong> How interested are venue partners in joint promotional efforts?</li>
+              <li><strong>Content creation:</strong> Who creates marketing content today?</li>
+            </ul>
+            <div class="comment-thread" id="comments-crm">
+              <div class="comment-thread-inner">
+                <div class="comment-thread-header">
+                  <div class="comment-thread-title">Comments on CRM & Marketing</div>
+                  <button class="comment-thread-close" onclick="toggleComments('crm')">&times;</button>
+                </div>
+                <div class="comment-list" data-section="crm"></div>
+                <div class="comment-form">
+                  <textarea class="comment-input" data-section="crm" placeholder="Add a comment..." rows="1"></textarea>
+                  <button class="comment-submit" onclick="addComment('crm')">Post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE: Reporting -->
+      <div class="module" id="reporting" data-id="reporting">
+        <div class="module-header" onclick="toggleModule(this)">
+          <div class="module-icon">📊</div>
+          <div class="module-title">Reporting & Analytics Dashboard</div>
+          <button class="module-comment-btn" onclick="event.stopPropagation(); toggleComments('reporting')">💬 <span class="count zero" data-count="reporting">0</span></button>
+          <div class="module-toggle">▾</div>
+        </div>
+        <div class="module-body">
+          <div class="module-content">
+            <p>With all operational data flowing through a single platform, Nebari can provide reporting that's impossible with today's fragmented toolset.</p>
+            <h4>Key Dashboards</h4>
+            <ul>
+              <li><strong>Revenue Overview:</strong> Total revenue by stream, region, venue, and time period.</li>
+              <li><strong>Workshop Performance:</strong> Fill rates, revenue per workshop, cancellation rates, waitlist conversion.</li>
+              <li><strong>Customer Metrics:</strong> New vs. returning, lifetime value, loyalty distribution, churn rate.</li>
+              <li><strong>Inventory Health:</strong> Stock levels, burn rate, days-until-stockout, shrinkage rates.</li>
+              <li><strong>Staff Utilization:</strong> Workshops led per instructor, coverage gaps, cost mix.</li>
+              <li><strong>Venue Scorecard:</strong> Revenue per venue, fill rate, satisfaction, cost structure.</li>
+            </ul>
+            <h4>Custom Reports</h4>
+            <p>Users can build custom reports by selecting dimensions and metrics. Reports can be saved, scheduled, and shared.</p>
+            <h4>Alerts & Anomaly Detection</h4>
+            <p>The system monitors key metrics and fires alerts when something deviates — cancellation spikes, low fill rates, or unexpectedly fast inventory burn.</p>
+            <h4>Stakeholder Questions</h4>
+            <ul>
+              <li><strong>Report access:</strong> Should access be tiered by role?</li>
+              <li><strong>Export needs:</strong> Do stakeholders need to export data to Excel?</li>
+              <li><strong>Real-time vs. daily:</strong> Which metrics need real-time updates?</li>
+            </ul>
+            <div class="comment-thread" id="comments-reporting">
+              <div class="comment-thread-inner">
+                <div class="comment-thread-header">
+                  <div class="comment-thread-title">Comments on Reporting & Analytics</div>
+                  <button class="comment-thread-close" onclick="toggleComments('reporting')">&times;</button>
+                </div>
+                <div class="comment-list" data-section="reporting"></div>
+                <div class="comment-form">
+                  <textarea class="comment-input" data-section="reporting" placeholder="Add a comment..." rows="1"></textarea>
+                  <button class="comment-submit" onclick="addComment('reporting')">Post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE: Venues -->
+      <div class="module" id="venues" data-id="venues">
+        <div class="module-header" onclick="toggleModule(this)">
+          <div class="module-icon">🏠</div>
+          <div class="module-title">Venue Partner Portal</div>
+          <button class="module-comment-btn" onclick="event.stopPropagation(); toggleComments('venues')">💬 <span class="count zero" data-count="venues">0</span></button>
+          <div class="module-toggle">▾</div>
+        </div>
+        <div class="module-body">
+          <div class="module-content">
+            <p>Venue partnerships are the backbone of Bonsai Bar's business model. A dedicated venue portal strengthens these relationships by giving partners transparency, reducing back-and-forth, and making it easy for venues to say "yes" to more workshops.</p>
+            <h4>Venue Dashboard</h4>
+            <p>Each venue partner gets a login to see upcoming workshops, past performance, and a calendar for managing availability. This reduces the "how did last month's event do?" emails.</p>
+            <h4>Availability & Scheduling</h4>
+            <p>Venues can mark dates as available or unavailable directly in the portal. They can also request workshops for specific dates.</p>
+            <h4>Financial Transparency</h4>
+            <p>The portal shows venues their earnings — flat fee or revenue share — with payment history, upcoming expected earnings, and downloadable statements.</p>
+            <h4>Communication Hub</h4>
+            <p>A messaging feature keeps all venue communication in one place with a searchable record of agreements and logistics discussions.</p>
+            <h4>Venue Onboarding</h4>
+            <p>Structured onboarding: venue details, capacity, contacts, financial terms, and special requirements. Venue partner receives portal access and a partnership summary.</p>
+            <h4>Stakeholder Questions</h4>
+            <ul>
+              <li><strong>Venue portal priority:</strong> Is this a launch feature or can it come later?</li>
+              <li><strong>Revenue sharing models:</strong> How many different financial arrangements exist today?</li>
+              <li><strong>Venue satisfaction:</strong> Should the portal include a satisfaction survey?</li>
+            </ul>
+            <div class="comment-thread" id="comments-venues">
+              <div class="comment-thread-inner">
+                <div class="comment-thread-header">
+                  <div class="comment-thread-title">Comments on Venue Partner Portal</div>
+                  <button class="comment-thread-close" onclick="toggleComments('venues')">&times;</button>
+                </div>
+                <div class="comment-list" data-section="venues"></div>
+                <div class="comment-form">
+                  <textarea class="comment-input" data-section="venues" placeholder="Add a comment..." rows="1"></textarea>
+                  <button class="comment-submit" onclick="addComment('venues')">Post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTEGRATIONS MAP -->
+    <section class="section" id="integrations">
+      <div class="section-header">
+        <div class="section-icon brown">🔗</div>
+        <h2>Integrations Map</h2>
+        <button class="comment-btn" onclick="toggleComments('integrations')">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M14 1H2a1 1 0 00-1 1v8a1 1 0 001 1h3l3 3.5L11 11h3a1 1 0 001-1V2a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Comment</span>
+          <span class="count zero" data-count="integrations">0</span>
+        </button>
+      </div>
+      <p>Nebari doesn't replace every tool Bonsai Bar uses — it acts as the central hub that connects them.</p>
+      <div class="integration-map">
+        <div class="integration-center">Nebari<br><span style="font-family:'Source Sans 3';font-size:0.7rem;opacity:0.8;">Central Hub</span></div>
+        <div class="integration-spokes">
+          <div class="spoke"><span class="spoke-dot green"></span> FareHarbor — Bookings & Tickets</div>
+          <div class="spoke"><span class="spoke-dot green"></span> Shopify — Online Store</div>
+          <div class="spoke"><span class="spoke-dot brown"></span> Stripe / Square — Payments</div>
+          <div class="spoke"><span class="spoke-dot brown"></span> Mailchimp / Klaviyo — Email & SMS</div>
+          <div class="spoke"><span class="spoke-dot gold"></span> Google Calendar — Team Scheduling</div>
+          <div class="spoke"><span class="spoke-dot gold"></span> QuickBooks / Xero — Accounting</div>
+          <div class="spoke"><span class="spoke-dot gray"></span> Slack — Internal Alerts</div>
+          <div class="spoke"><span class="spoke-dot gray"></span> Payroll System — Staff Pay</div>
+        </div>
+      </div>
+      <h3>Integration Principles</h3>
+      <p><strong>Nebari is the source of truth</strong> for operational data. External tools handle what they're best at and sync data back. If there's ever a conflict, Nebari wins (with logging so discrepancies can be investigated).</p>
+      <p><strong>Sync is near-real-time</strong> for critical data and batch/periodic for less time-sensitive data. This balances responsiveness with reliability.</p>
+      <p><strong>Every integration has a fallback.</strong> If an external API goes down, Nebari displays cached data and queues updates for reconnection. The system should never be fully blocked by an external dependency.</p>
+      <div class="comment-thread" id="comments-integrations">
+        <div class="comment-thread-inner">
+          <div class="comment-thread-header">
+            <div class="comment-thread-title">Comments on Integrations Map</div>
+            <button class="comment-thread-close" onclick="toggleComments('integrations')">&times;</button>
+          </div>
+          <div class="comment-list" data-section="integrations"></div>
+          <div class="comment-form">
+            <textarea class="comment-input" data-section="integrations" placeholder="Add a comment..." rows="1"></textarea>
+            <button class="comment-submit" onclick="addComment('integrations')">Post</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROLLOUT PHASES -->
+    <section class="section" id="phases">
+      <div class="section-header">
+        <div class="section-icon gold">🚀</div>
+        <h2>Rollout Phases</h2>
+        <button class="comment-btn" onclick="toggleComments('phases')">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M14 1H2a1 1 0 00-1 1v8a1 1 0 001 1h3l3 3.5L11 11h3a1 1 0 001-1V2a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Comment</span>
+          <span class="count zero" data-count="phases">0</span>
+        </button>
+      </div>
+      <p>Building everything at once would take too long and introduce too much risk. Instead, we propose a phased rollout that delivers value quickly and adds complexity incrementally.</p>
+      <div class="timeline">
+        <div class="timeline-phase">
+          <div class="timeline-track"><div class="timeline-dot"></div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-label">Phase 1 — Foundation</div>
+            <div class="timeline-title">Core Operations & Data Hub</div>
+            <div class="timeline-desc">Stand up the central platform with workshop management, venue records, and the FareHarbor integration. Basic staff profiles and scheduling. This phase replaces the most painful manual workflows and establishes Nebari as the operational hub.</div>
+            <div class="timeline-modules"><span class="timeline-tag">Workshops</span><span class="timeline-tag">FareHarbor Sync</span><span class="timeline-tag">Venue Records</span><span class="timeline-tag">Staff Profiles</span></div>
+          </div>
+        </div>
+        <div class="timeline-phase">
+          <div class="timeline-track"><div class="timeline-dot"></div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-label">Phase 2 — Commerce</div>
+            <div class="timeline-title">Sales, Inventory & Customer Data</div>
+            <div class="timeline-desc">Add point-of-sale, connect Shopify, and build inventory tracking with multi-location support. Customer records begin to unify across booking and purchase data.</div>
+            <div class="timeline-modules"><span class="timeline-tag brown">Point of Sale</span><span class="timeline-tag brown">Shopify Integration</span><span class="timeline-tag brown">Inventory Management</span><span class="timeline-tag brown">Customer Profiles</span></div>
+          </div>
+        </div>
+        <div class="timeline-phase">
+          <div class="timeline-track"><div class="timeline-dot"></div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-label">Phase 3 — Growth</div>
+            <div class="timeline-title">Marketing, Loyalty & Analytics</div>
+            <div class="timeline-desc">Activate CRM and marketing modules — segmentation, automated workflows, campaign integration. Launch the loyalty program and analytics dashboard.</div>
+            <div class="timeline-modules"><span class="timeline-tag gold">CRM & Marketing</span><span class="timeline-tag gold">Loyalty Program</span><span class="timeline-tag gold">Analytics Dashboard</span><span class="timeline-tag gold">Automated Workflows</span></div>
+          </div>
+        </div>
+        <div class="timeline-phase">
+          <div class="timeline-track"><div class="timeline-dot"></div><div class="timeline-line"></div></div>
+          <div class="timeline-content">
+            <div class="timeline-label">Phase 4 — Ecosystem</div>
+            <div class="timeline-title">Partner Portal & Advanced Features</div>
+            <div class="timeline-desc">Launch the venue partner portal, contractor self-service scheduling, demand forecasting, and accounting system integration.</div>
+            <div class="timeline-modules"><span class="timeline-tag">Venue Portal</span><span class="timeline-tag">Contractor Self-Service</span><span class="timeline-tag">Demand Forecasting</span><span class="timeline-tag">Accounting Integration</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="callout">
+        <p><strong>Estimated timeline:</strong> Each phase is roughly 2–3 months. Total from Phase 1 kickoff to Phase 4 completion: approximately 8–12 months. Phases are not strictly sequential — some Phase 2 work can begin while Phase 1 is refined.</p>
+      </div>
+      <div class="comment-thread" id="comments-phases">
+        <div class="comment-thread-inner">
+          <div class="comment-thread-header">
+            <div class="comment-thread-title">Comments on Rollout Phases</div>
+            <button class="comment-thread-close" onclick="toggleComments('phases')">&times;</button>
+          </div>
+          <div class="comment-list" data-section="phases"></div>
+          <div class="comment-form">
+            <textarea class="comment-input" data-section="phases" placeholder="Add a comment..." rows="1"></textarea>
+            <button class="comment-submit" onclick="addComment('phases')">Post</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPEN QUESTIONS -->
+    <section class="section" id="questions">
+      <div class="section-header">
+        <div class="section-icon brown">❓</div>
+        <h2>Open Questions for Stakeholders</h2>
+        <button class="comment-btn" onclick="toggleComments('questions')">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M14 1H2a1 1 0 00-1 1v8a1 1 0 001 1h3l3 3.5L11 11h3a1 1 0 001-1V2a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Comment</span>
+          <span class="count zero" data-count="questions">0</span>
+        </button>
+      </div>
+      <p>These are the key questions that need stakeholder input before development begins.</p>
+      <div class="question-card"><div class="q-num">01 — High Priority</div><div class="q-text">What is the current state of customer data across tools?</div><div class="q-context">We need to understand how clean and complete customer data is in FareHarbor, Shopify, email lists, and any spreadsheets.</div></div>
+      <div class="question-card"><div class="q-num">02 — High Priority</div><div class="q-text">What hardware do teams use at events today?</div><div class="q-context">The POS module design depends on whether teams use tablets, phones, or dedicated terminals.</div></div>
+      <div class="question-card"><div class="q-num">03 — High Priority</div><div class="q-text">How are regional pricing differences managed today?</div><div class="q-context">We need to know whether templates should support region-specific pricing defaults.</div></div>
+      <div class="question-card"><div class="q-num">04 — High Priority</div><div class="q-text">What payroll and accounting systems are in use?</div><div class="q-context">Knowing the systems now helps us design data exports correctly from Phase 1.</div></div>
+      <div class="question-card"><div class="q-num">05 — Medium Priority</div><div class="q-text">Should the loyalty program launch with the platform or later?</div><div class="q-context">It could launch as early as Phase 2 or wait until Phase 3 when the CRM is active.</div></div>
+      <div class="question-card"><div class="q-num">06 — Medium Priority</div><div class="q-text">How important is cross-platform gift card redemption?</div><div class="q-context">Allowing gift cards purchased on Shopify to be redeemed for FareHarbor bookings is technically complex.</div></div>
+      <div class="question-card"><div class="q-num">07 — Medium Priority</div><div class="q-text">What is the venue financial model landscape?</div><div class="q-context">Knowing how many different financial arrangements exist helps us design the venue management and reporting modules.</div></div>
+      <div class="question-card"><div class="q-num">08 — Medium Priority</div><div class="q-text">Who should have access to what?</div><div class="q-context">Role-based access control needs to be designed. We need a clear access matrix.</div></div>
+      <div class="question-card"><div class="q-num">09 — Lower Priority</div><div class="q-text">Is there interest in contractor self-service?</div><div class="q-context">Reduces admin overhead but requires building a separate user experience.</div></div>
+      <div class="question-card"><div class="q-num">10 — Lower Priority</div><div class="q-text">What marketing tools are currently in use?</div><div class="q-context">The CRM module design depends on whether we integrate with an existing platform or build basic capabilities in-house.</div></div>
+      <div class="comment-thread" id="comments-questions">
+        <div class="comment-thread-inner">
+          <div class="comment-thread-header">
+            <div class="comment-thread-title">Comments on Open Questions</div>
+            <button class="comment-thread-close" onclick="toggleComments('questions')">&times;</button>
+          </div>
+          <div class="comment-list" data-section="questions"></div>
+          <div class="comment-form">
+            <textarea class="comment-input" data-section="questions" placeholder="Add a comment..." rows="1"></textarea>
+            <button class="comment-submit" onclick="addComment('questions')">Post</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div style="text-align:center; padding: 40px 0 0; border-top: 2px solid var(--moss-pale); margin-top: 40px;">
+      <p style="font-size:0.85rem; color:var(--stone-light);">Bonsai Bar — Software Operating Plan v1.0 — March 2026</p>
+      <p style="font-size:0.8rem; color:var(--stone-light); margin-top:4px;">Prepared for internal stakeholder review.</p>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// FIRESTORE CONFIGURATION
+// ═══════════════════════════════════════
+
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAjy8ez9PnmQcosZERhP2ffpxnVVgGm_JY",
+  authDomain: "nebari-plan.firebaseapp.com",
+  projectId: "nebari-plan",
+  storageBucket: "nebari-plan.firebasestorage.app",
+  messagingSenderId: "356585816923",
+  appId: "1:356585816923:web:c10fe35aa7c4a4c565507e",
+  measurementId: "G-MLXKW8QHWY"
+};
+const FIREBASE_ENABLED = true;
+
+// ═══════════════════════════════════════
+// COMMENT SYSTEM
+// ═══════════════════════════════════════
+
+let reviewerName = '';
+let comments = {};
+let firestoreDb = null;
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  reviewerName = localStorage.getItem('nebari-reviewer-name') || '';
+  if (!reviewerName) {
+    document.getElementById('nameModal').classList.add('show');
+  } else {
+    document.getElementById('reviewerDisplay').textContent = reviewerName;
+  }
+
+  if (FIREBASE_ENABLED) {
+    loadFirebase();
+  } else {
+    // Load from localStorage
+    try {
+      comments = JSON.parse(localStorage.getItem('nebari-comments') || '{}');
+    } catch(e) { comments = {}; }
+    renderAllComments();
+  }
+
+  // Enter key to submit comments
+  document.querySelectorAll('.comment-input').forEach(input => {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        addComment(input.dataset.section);
+      }
+    });
+    // Auto-resize
+    input.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+  });
+
+  document.getElementById('nameInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') saveName();
+  });
+});
+
+function saveName() {
+  const input = document.getElementById('nameInput');
+  const name = input.value.trim();
+  if (!name) return;
+  reviewerName = name;
+  localStorage.setItem('nebari-reviewer-name', name);
+  document.getElementById('reviewerDisplay').textContent = name;
+  document.getElementById('nameModal').classList.remove('show');
+}
+
+function changeName() {
+  document.getElementById('nameInput').value = reviewerName;
+  document.getElementById('nameModal').classList.add('show');
+  document.getElementById('nameInput').focus();
+}
+
+// ── Firebase ──
+async function loadFirebase() {
+  try {
+    // Load Firebase + Firestore SDK from CDN
+    await loadScript('https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js');
+    await loadScript('https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js');
+    firebase.initializeApp(FIREBASE_CONFIG);
+    firestoreDb = firebase.firestore();
+
+    // Listen for real-time updates on all comment docs
+    firestoreDb.collection('comments').onSnapshot((snapshot) => {
+      comments = {};
+      snapshot.forEach((doc) => {
+        comments[doc.id] = doc.data().items || [];
+      });
+      renderAllComments();
+    });
+  } catch(e) {
+    console.warn('Firestore unavailable, falling back to localStorage', e);
+    try {
+      comments = JSON.parse(localStorage.getItem('nebari-comments') || '{}');
+    } catch(e2) { comments = {}; }
+    renderAllComments();
+  }
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+// ── Comment Actions ──
+function addComment(section) {
+  if (!reviewerName) {
+    document.getElementById('nameModal').classList.add('show');
+    return;
+  }
+
+  const input = document.querySelector(`.comment-input[data-section="${section}"]`);
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (!comments[section]) comments[section] = [];
+
+  const comment = {
+    id: Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+    author: reviewerName,
+    text: text,
+    timestamp: new Date().toISOString()
+  };
+
+  comments[section].push(comment);
+  saveComments();
+  input.value = '';
+  input.style.height = 'auto';
+  renderComments(section);
+  updateCounts();
+}
+
+function deleteComment(section, commentId) {
+  if (!comments[section]) return;
+  comments[section] = comments[section].filter(c => c.id !== commentId);
+  if (comments[section].length === 0) delete comments[section];
+  saveComments();
+  renderComments(section);
+  updateCounts();
+}
+
+function saveComments() {
+  if (FIREBASE_ENABLED && firestoreDb) {
+    // Write each section as its own Firestore document
+    const allSections = [
+      'executive-summary', 'business-overview', 'tech-stack',
+      'workshops', 'booking', 'pos', 'ecommerce', 'inventory',
+      'customers', 'staff', 'crm', 'reporting', 'venues',
+      'integrations', 'phases', 'questions'
+    ];
+    allSections.forEach(section => {
+      const ref = firestoreDb.collection('comments').doc(section);
+      if (comments[section] && comments[section].length > 0) {
+        ref.set({ items: comments[section] });
+      } else {
+        ref.delete().catch(() => {});
+      }
+    });
+  } else {
+    localStorage.setItem('nebari-comments', JSON.stringify(comments));
+  }
+}
+
+// ── Rendering ──
+function renderAllComments() {
+  const sections = [
+    'executive-summary', 'business-overview', 'tech-stack',
+    'workshops', 'booking', 'pos', 'ecommerce', 'inventory',
+    'customers', 'staff', 'crm', 'reporting', 'venues',
+    'integrations', 'phases', 'questions'
+  ];
+  sections.forEach(renderComments);
+  updateCounts();
+}
+
+function renderComments(section) {
+  const list = document.querySelector(`.comment-list[data-section="${section}"]`);
+  if (!list) return;
+
+  const sectionComments = comments[section] || [];
+
+  if (sectionComments.length === 0) {
+    list.innerHTML = '<div class="comment-empty">No comments yet. Be the first to share feedback.</div>';
+    return;
+  }
+
+  list.innerHTML = sectionComments.map(c => {
+    const initials = c.author.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    const time = formatTime(c.timestamp);
+    const isOwn = c.author === reviewerName;
+    return `
+      <div class="comment-item">
+        <div class="comment-meta">
+          <div class="comment-avatar">${initials}</div>
+          <div class="comment-author">${escapeHtml(c.author)}</div>
+          <div class="comment-time">${time}</div>
+          ${isOwn ? `<button class="comment-delete" onclick="deleteComment('${section}', '${c.id}')" title="Delete">✕</button>` : ''}
+        </div>
+        <div class="comment-text">${escapeHtml(c.text)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateCounts() {
+  let total = 0;
+
+  // Update count badges
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const section = el.dataset.count;
+    const count = (comments[section] || []).length;
+    el.textContent = count;
+    el.classList.toggle('zero', count === 0);
+    total += count;
+  });
+
+  // Update nav sidebar counts
+  document.querySelectorAll('.nav-comment-count[data-section]').forEach(el => {
+    const section = el.dataset.section;
+    const count = (comments[section] || []).length;
+    el.textContent = count;
+    el.classList.toggle('empty', count === 0);
+  });
+
+  // Update total in banner
+  document.getElementById('commentCountDisplay').textContent =
+    total === 0 ? 'No comments yet' :
+    total === 1 ? '1 comment' :
+    total + ' comments';
+}
+
+function formatTime(iso) {
+  const d = new Date(iso);
+  const now = new Date();
+  const diff = (now - d) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+  if (diff < 604800) return Math.floor(diff / 86400) + 'd ago';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ── Toggle Comments ──
+function toggleComments(section) {
+  const thread = document.getElementById('comments-' + section);
+  if (thread) {
+    const isOpen = thread.classList.contains('open');
+    // Close all other threads
+    document.querySelectorAll('.comment-thread.open').forEach(t => t.classList.remove('open'));
+    if (!isOpen) {
+      thread.classList.add('open');
+      // If module isn't open, open it
+      const module = thread.closest('.module');
+      if (module && !module.classList.contains('open')) {
+        module.classList.add('open');
+      }
+      // Scroll into view
+      setTimeout(() => thread.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+      // Focus input
+      const input = thread.querySelector('.comment-input');
+      if (input) setTimeout(() => input.focus(), 350);
+    }
+  }
+}
+
+// ── Module toggle ──
+function toggleModule(header) {
+  const module = header.closest('.module');
+  module.classList.toggle('open');
+}
+
+// ── Mobile sidebar ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+// ── Active nav tracking ──
+const navLinks = document.querySelectorAll('.nav-link');
+
+function updateActiveNav() {
+  let current = '';
+  document.querySelectorAll('[id]').forEach(section => {
+    const rect = section.getBoundingClientRect();
+    if (rect.top <= 120) current = section.id;
+  });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+  });
+}
+
+navLinks.forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('show');
+    }
+  });
+});
+
+window.addEventListener('scroll', updateActiveNav);
+updateActiveNav();
+</script>
+</body>
+</html>
