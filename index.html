@@ -595,6 +595,7 @@
       <a class="nav-link" href="#staff"><span>Staff & Contractors</span><span class="nav-comment-count empty" data-section="staff"></span></a>
       <a class="nav-link" href="#crm"><span>CRM & Marketing</span><span class="nav-comment-count empty" data-section="crm"></span></a>
       <a class="nav-link" href="#reporting"><span>Reporting & Analytics</span><span class="nav-comment-count empty" data-section="reporting"></span></a>
+      <a class="nav-link" href="#marketing-optimization"><span>Marketing Optimization</span><span class="nav-comment-count empty" data-section="marketing-optimization"></span></a>
       <a class="nav-link" href="#venues"><span>Venue Partner Portal</span><span class="nav-comment-count empty" data-section="venues"></span></a>
     </div>
     <div class="nav-group">
@@ -1135,6 +1136,88 @@
         </div>
       </div>
 
+      <!-- MODULE: Marketing Optimization -->
+      <div class="module" id="marketing-optimization" data-id="marketing-optimization">
+        <div class="module-header" onclick="toggleModule(this)">
+          <div class="module-icon">🎯</div>
+          <div class="module-title">Marketing Optimization Dashboards</div>
+          <button class="module-comment-btn" onclick="event.stopPropagation(); toggleComments('marketing-optimization')">💬 <span class="count zero" data-count="marketing-optimization">0</span></button>
+          <div class="module-toggle">▾</div>
+        </div>
+        <div class="module-body">
+          <div class="module-content">
+            <p>BonsaiBar's ticket marketing has unique geographic and timing constraints — ads must target regions where tickets are available, and spend must shift dynamically based on inventory. This module provides a unified view connecting ad spend geography to ticket availability, enabling data-driven marketing optimization across all regions.</p>
+            <p><strong>Status:</strong> Actively in development. Detailed implementation plan at <code>docs/marketing-dashboard-plan.md</code> in the Nebari repo.</p>
+
+            <h4>Problem Statement</h4>
+            <p>Marketing currently operates without a unified view of where ads are spending vs. where tickets are available. Decisions about geographic targeting and budget allocation are made manually across fragmented tools (Meta Ads Manager, Google Ads, FareHarbor dashboard, spreadsheets). This leads to wasted ad spend in sold-out regions and missed opportunities in regions with available inventory.</p>
+
+            <h4>Data Sources</h4>
+            <ul>
+              <li><strong>Google Ads API:</strong> Campaign performance, geographic targeting, spend, conversions, ROAS — 14-day rolling backfill already in warehouse.</li>
+              <li><strong>Meta Ads API:</strong> Campaign performance, geographic targeting, spend, purchases, ROAS — 7-day rolling backfill already in warehouse.</li>
+              <li><strong>Google Analytics 4:</strong> Geographic web traffic, traffic sources, landing page performance — on-demand API queries with 60-minute caching.</li>
+              <li><strong>FareHarbor / Ticketing:</strong> Event capacity, ticket availability, booking revenue — unified in warehouse via <code>fact_booking</code> and <code>fact_workshop</code>.</li>
+              <li><strong>Venue Data:</strong> Geographic coordinates, region assignments — in warehouse via <code>dim_venue</code> and <code>dim_region</code>.</li>
+            </ul>
+
+            <h4>Dashboard Views</h4>
+            <ul>
+              <li><strong>Ad Performance Overview:</strong> Total spend, ROAS, CPA, and conversions across both platforms. Trend charts, campaign-level breakdown, platform comparison. Date range filtering (7d, 30d, 90d, custom).</li>
+              <li><strong>Geographic Command Center:</strong> Interactive Mapbox map with region choropleth layers (ad spend intensity, ROAS, fill rate). Venue markers colored by ticket availability (green/amber/red). Click-to-drill into any region or venue.</li>
+              <li><strong>Regional Performance:</strong> Hierarchical table driven by BonsaiBar's region tree (not flat US states). Expandable rows for subregions where defined. Color-coded fill rates and ROAS. Computed status column: "Needs Ads", "Oversaturated", "Optimized", "Sold Out".</li>
+              <li><strong>Traffic Intelligence:</strong> GA4-powered geographic traffic distribution. Traffic source breakdown (organic, paid social, paid search, email, direct). Landing page performance by region.</li>
+              <li><strong>Optimization Alerts:</strong> Actionable recommendations grouped by severity — wasted spend (ads in sold-out regions), missed opportunities (available tickets with no ad coverage), declining ROAS, upcoming events with low fill rates.</li>
+            </ul>
+
+            <h4>Region Hierarchy</h4>
+            <p>All data aggregates through BonsaiBar's custom region hierarchy, not flat US state boundaries. The hierarchy is dynamic — as subregions are defined, dashboards automatically pick them up. Filtering supports both BB regions and standard geography (state, city, DMA).</p>
+            <ul>
+              <li><strong>Top-level regions:</strong> California, Colorado, Florida, Louisiana, New England, New Jersey, New York, Pennsylvania, Texas, Washington</li>
+              <li><strong>Subregions (example):</strong> New York &rarr; New York City &rarr; Brooklyn, Manhattan, Queens</li>
+              <li><strong>Multi-state regions:</strong> New England spans CT, MA, ME, NH, RI, VT</li>
+            </ul>
+
+            <h4>Permissions Model</h4>
+            <ul>
+              <li><strong>Phase 1 is read-only.</strong> All dashboards display data from external sources. No write operations.</li>
+              <li><strong>Marketing team:</strong> Cross-region read access to all dashboard views.</li>
+              <li><strong>Regional Directors:</strong> Full read access. Can write marketing-related data within their region (future phase).</li>
+              <li><strong>Ad platform modifications</strong> (budget changes, targeting adjustments): Require senior marketing approval. Deferred to a future phase with approval workflows.</li>
+            </ul>
+
+            <h4>Long-Term BI Architecture</h4>
+            <ul>
+              <li><strong>Phase 1 (current):</strong> Hand-built React dashboards (Recharts + Mapbox) with direct warehouse queries. Fastest path to value.</li>
+              <li><strong>Phase 2:</strong> Cube Core semantic layer — define metrics once (ROAS, fill rate, CPA), query from everywhere. Pre-aggregation for performance. Backend migrates from raw SQL to Cube API.</li>
+              <li><strong>Phase 3:</strong> Apache Superset for self-service reporting — embedded in Nebari via <code>@superset-ui/embedded-sdk</code>. Users can create, save, and share custom reports without developer involvement.</li>
+            </ul>
+
+            <h4>Technical Implementation</h4>
+            <ul>
+              <li><strong>Data pipeline:</strong> 3 new dbt gold models + 2 seed tables bridge ad platform geography to BB regions and compute true fill rates (tickets sold / capacity).</li>
+              <li><strong>Backend:</strong> 8 API endpoints under <code>/api/v1/marketing/*</code> with in-memory caching. GA4 service for on-demand traffic queries.</li>
+              <li><strong>Frontend:</strong> Top-level "Marketing" nav item with 5 sub-views. Recharts for charts, Mapbox for geographic visualization. Shared filter components (date range, geographic).</li>
+              <li><strong>Deployment:</strong> Feature branch off <code>develop</code> &rarr; auto-deploys to Railway staging &rarr; QA &rarr; merge to <code>main</code>/<code>master</code> for production.</li>
+            </ul>
+
+            <div class="comment-thread" id="comments-marketing-optimization">
+              <div class="comment-thread-inner">
+                <div class="comment-thread-header">
+                  <div class="comment-thread-title">Comments on Marketing Optimization</div>
+                  <button class="comment-thread-close" onclick="toggleComments('marketing-optimization')">&times;</button>
+                </div>
+                <div class="comment-list" data-section="marketing-optimization"></div>
+                <div class="comment-form">
+                  <textarea class="comment-input" data-section="marketing-optimization" placeholder="Add a comment..." rows="1"></textarea>
+                  <button class="comment-submit" onclick="addComment('marketing-optimization')">Post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- MODULE: Venues -->
       <div class="module" id="venues" data-id="venues">
         <div class="module-header" onclick="toggleModule(this)">
@@ -1260,8 +1343,8 @@
           <div class="timeline-content">
             <div class="timeline-label">Phase 3 — Growth</div>
             <div class="timeline-title">Marketing, Loyalty & Analytics</div>
-            <div class="timeline-desc">Activate CRM and marketing modules — segmentation, automated workflows, campaign integration. Launch the loyalty program and analytics dashboard.</div>
-            <div class="timeline-modules"><span class="timeline-tag gold">CRM & Marketing</span><span class="timeline-tag gold">Loyalty Program</span><span class="timeline-tag gold">Analytics Dashboard</span><span class="timeline-tag gold">Automated Workflows</span></div>
+            <div class="timeline-desc">Activate CRM and marketing modules — segmentation, automated workflows, campaign integration. Launch the loyalty program and analytics dashboard. Deploy the Marketing Optimization Dashboards (geographic ad performance, fill rate monitoring, ROAS optimization, traffic intelligence). Layer in Cube Core semantic layer and Apache Superset for self-service reporting.</div>
+            <div class="timeline-modules"><span class="timeline-tag gold">CRM & Marketing</span><span class="timeline-tag gold">Marketing Optimization</span><span class="timeline-tag gold">Loyalty Program</span><span class="timeline-tag gold">Analytics Dashboard</span><span class="timeline-tag gold">Cube Core + Superset</span></div>
           </div>
         </div>
         <div class="timeline-phase">
@@ -1330,7 +1413,7 @@
     </section>
 
     <div style="text-align:center; padding: 40px 0 0; border-top: 2px solid var(--moss-pale); margin-top: 40px;">
-      <p style="font-size:0.85rem; color:var(--stone-light);">Bonsai Bar — Software Operating Plan v1.0 — March 2026</p>
+      <p style="font-size:0.85rem; color:var(--stone-light);">Bonsai Bar — Software Operating Plan v1.1 — April 2026</p>
       <p style="font-size:0.8rem; color:var(--stone-light); margin-top:4px;">Prepared for internal stakeholder review.</p>
     </div>
 
